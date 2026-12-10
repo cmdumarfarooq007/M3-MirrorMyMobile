@@ -30,6 +30,9 @@
 .PARAMETER NoAutoHotspot
     Do not attempt to auto-start Windows Mobile Hotspot when no device is found.
 
+.PARAMETER Quality
+    Stream quality profile: `Auto` (full quality on USB, smooth 1024p/2Mbps/30fps on Wireless), `High`, `Balanced`, or `Low`.
+
 .PARAMETER ExtraArgs
     Additional arguments passed directly to scrcpy.
 #>
@@ -41,6 +44,7 @@ param(
     [switch]$ToggleAudio,
     [switch]$PhoneHotspot,
     [switch]$NoAutoHotspot,
+    [ValidateSet('Auto', 'High', 'Balanced', 'Low')][string]$Quality = 'Auto',
     [string[]]$ExtraArgs = @()
 )
 
@@ -556,11 +560,29 @@ $scrcpyArgs = @('-s', $connection.Target, "--window-title=$($connection.Model)")
 if (-not $KeepScreenOn) { $scrcpyArgs += '-S' }
 if (-not $NoStayAwake)  { $scrcpyArgs += '-w' }
 if ($usePhoneAudio)     { $scrcpyArgs += '--no-audio' }
+
+$effectiveQuality = if ($Quality -eq 'Auto') {
+    if ($connection.Mode -eq 'Wireless') { 'Balanced' } else { 'High' }
+} else {
+    $Quality
+}
+
+switch ($effectiveQuality) {
+    'Balanced' {
+        $scrcpyArgs += @('-m', '1024', '-b', '2M', '--max-fps=30')
+        if (-not $usePhoneAudio) { $scrcpyArgs += '--audio-buffer=80' }
+    }
+    'Low' {
+        $scrcpyArgs += @('-m', '800', '-b', '1M', '--max-fps=30')
+        if (-not $usePhoneAudio) { $scrcpyArgs += '--audio-buffer=120' }
+    }
+}
+
 if ($ExtraArgs.Count -gt 0) { $scrcpyArgs += $ExtraArgs }
 
 $screenNote = if ($KeepScreenOn) { 'display ON' } else { 'phone display OFF (-S)' }
 $audioNote  = if ($usePhoneAudio) { 'audio on Mobile (--no-audio)' } else { 'audio on Laptop' }
-Write-Host "[+] Launching scrcpy ($($connection.Mode) -> $($connection.Model) [$($connection.Target)], $screenNote, $audioNote)..." -ForegroundColor Green
+Write-Host "[+] Launching scrcpy ($($connection.Mode)/$effectiveQuality -> $($connection.Model) [$($connection.Target)], $screenNote, $audioNote)..." -ForegroundColor Green
 Start-Sleep -Milliseconds 400
 Set-ConsoleState -State Minimize
 

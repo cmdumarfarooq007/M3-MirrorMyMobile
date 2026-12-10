@@ -123,6 +123,7 @@ By default, `MirrorPhone.ps1` launches `scrcpy` with **`-S -w`** (phone audio pl
 - **`-S` (`--turn-screen-off`):** Turns the physical screen off while continuing to mirror and accept mouse/keyboard input (saves battery and stops cracked-screen lines from staying lit).
 - **`-w` (`--stay-awake`):** Prevents the phone from going to sleep while plugged in.
 - **1-Click Audio Toggle (Laptop ↔ Mobile):** `scrcpy` sets audio routing per session (there is no built-in live hotkey), so double-clicking **Toggle Phone Audio** (`.\MirrorPhone.ps1 -ToggleAudio`) restarts the active session in ~1.5s, flipping audio between **Laptop speakers** and **Mobile speaker (`--no-audio`)**. Pass `-PhoneAudio` to launch directly with audio on the phone.
+- **Smooth Wireless Quality (`-Quality Auto`):** By default, `MirrorPhone.ps1` uses full native quality over USB and automatically tunes wireless sessions to `Balanced` (`-m 1024 -b 2M --max-fps=30 --audio-buffer=80`) to prevent stutter/audio crackle on 2.4 GHz single-radio Wi-Fi + Mobile Hotspot adapters. Override with `-Quality High` or `-Quality Low`.
 
 ### Useful `scrcpy` Keyboard & Mouse Controls
 | Action | Shortcut / Input |
