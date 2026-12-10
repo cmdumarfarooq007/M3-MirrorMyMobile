@@ -24,6 +24,12 @@
 .PARAMETER NoAutoHotspot
     Do not attempt to auto-start Windows Mobile Hotspot when no device is found.
 
+.PARAMETER PhoneAudio
+    Play audio on the mobile device's own speakers instead of forwarding audio to the laptop (`--no-audio`).
+
+.PARAMETER BothAudio
+    Play audio on both the mobile speakers and the laptop speakers (`--audio-dup`, Android 13+).
+
 .PARAMETER ExtraArgs
     Additional arguments passed directly to scrcpy.
 #>
@@ -33,6 +39,8 @@ param(
     [switch]$NoStayAwake,
     [switch]$PhoneHotspot,
     [switch]$NoAutoHotspot,
+    [switch]$PhoneAudio,
+    [switch]$BothAudio,
     [string[]]$ExtraArgs = @()
 )
 
@@ -529,10 +537,13 @@ if (-not $connection) {
 $scrcpyArgs = @('-s', $connection.Target, "--window-title=$($connection.Model)")
 if (-not $KeepScreenOn) { $scrcpyArgs += '-S' }
 if (-not $NoStayAwake)  { $scrcpyArgs += '-w' }
+if ($PhoneAudio)        { $scrcpyArgs += '--no-audio' }
+elseif ($BothAudio)     { $scrcpyArgs += '--audio-dup' }
 if ($ExtraArgs.Count -gt 0) { $scrcpyArgs += $ExtraArgs }
 
 $screenNote = if ($KeepScreenOn) { 'display ON' } else { 'phone display OFF (-S)' }
-Write-Host "[+] Launching scrcpy ($($connection.Mode) -> $($connection.Model) [$($connection.Target)], $screenNote)..." -ForegroundColor Green
+$audioNote  = if ($PhoneAudio) { 'mobile speakers' } elseif ($BothAudio) { 'mobile + laptop speakers' } else { 'laptop speakers' }
+Write-Host "[+] Launching scrcpy ($($connection.Mode) -> $($connection.Model) [$($connection.Target)], $screenNote, $audioNote)..." -ForegroundColor Green
 Start-Sleep -Milliseconds 400
 Set-ConsoleState -State Minimize
 

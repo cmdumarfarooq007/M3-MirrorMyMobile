@@ -30,8 +30,8 @@ A **1-click, device-agnostic Windows launcher** built around [scrcpy](https://gi
 
 ### 1. Clone or Download This Repository
 ```powershell
-git clone https://github.com/cmdumarfarooq007/3M-MirrorMyMobile.git
-cd 3M-MirrorMyMobile
+git clone https://github.com/cmdumarfarooq007/M3-MirrorMyMobile.git
+cd M3-MirrorMyMobile
 ```
 
 ### 2. Install `scrcpy` and Create Desktop Shortcuts
@@ -41,9 +41,10 @@ powershell -ExecutionPolicy Bypass -File .\Install-Shortcuts.ps1 -InstallScrcpy
 ```
 This will:
 - Install `Genymobile.scrcpy` via `winget` (if not already installed).
-- Create two 1-click Desktop shortcuts:
-  - **Mirror Phone** (`MirrorPhone.ps1`)
-  - **Phone Live Stats** (`MonitorPhone.ps1`)
+- Create three 1-click Desktop shortcuts:
+  - **Mirror Phone** (`MirrorPhone.ps1` — audio on laptop speakers)
+  - **Mirror Phone (Mobile Audio)** (`MirrorPhone.ps1 -PhoneAudio` — audio stays on the phone's own speakers)
+  - **Phone Live Stats** (`MonitorPhone.ps1` — Task-Manager-style live stats)
 
 *(If you prefer manual installation: `winget install --id Genymobile.scrcpy --exact`.)*
 
@@ -155,12 +156,26 @@ Double-click **Phone Live Stats** on your Desktop (or run `.\MonitorPhone.ps1`) 
 Options:
 - `-Serial <id>` — target a specific device if multiple are attached
 - `-IntervalSeconds 1` — change refresh rate
+- `-TopCount 15` — number of top processes to show
+- `-Once` — print one snapshot and exit
 
-It displays:
-- **Battery:** charge percentage, temperature, and USB/AC charging status (`dumpsys battery`)
-- **RAM & Swap:** total, used, free, buffers (`free -h`)
-- **Storage (`/data`):** total, used, available, usage % (`df -h /data`)
-- **CPU & Top Processes:** live core load & per-app CPU/RAM (`top -b -n 1 | head -n 15`)
+It displays a Task-Manager-style tabular dashboard with:
+- **Processor:** core count, total CPU load %, User/Sys breakdown, and live Avg/Max GHz clock speed
+- **Memory (RAM) & Swap:** Used, Total, true **Available RAM** (`MemAvailable`), Cached RAM, and Swap/MemFusion
+- **Storage (`/data`):** Used, Total, Free GB, and usage %
+- **Network Speed:** Live Download (`Dn`) & Upload (`Up`) speed (`B/s`, `KB/s`, `MB/s`), IP, and session/boot totals
+- **Battery & Thermal:** charge %, temperature (°C), power source, and charging status
+- **Top Processes:** sorted by CPU (`PID`, `PROCESS / PACKAGE`, `CPU %`, `RAM`, `MEM %`, `STATE`)
+
+---
+
+## Audio Output Options (Laptop Speakers vs. Mobile Speakers)
+
+By default, `scrcpy` routes phone audio to your **laptop's speakers**. Choose whichever you need:
+
+- **Use Laptop Speakers (Default):** Double-click **Mirror Phone** (or run `.\MirrorPhone.ps1`).
+- **Use Mobile's Own Speakers:** Double-click **Mirror Phone (Mobile Audio)** (or run `.\MirrorPhone.ps1 -PhoneAudio`, which passes `--no-audio` so the laptop stays silent).
+- **Play on Both Phone & Laptop (Android 13+):** Run `.\MirrorPhone.ps1 -BothAudio` (passes `--audio-dup`).
 
 ### Built-in Android / App Alternatives (Inside `scrcpy`)
 - **Per-app live RAM:** **Settings → System → Developer options → Running services**
@@ -213,9 +228,9 @@ It displays:
 ## Project Structure
 
 ```text
-3M-MirrorMyMobile/
+M3-MirrorMyMobile/
 ├── MirrorPhone.ps1        # 1-click wireless + USB launcher covering all edge cases
-├── MonitorPhone.ps1       # Live CPU, RAM, storage & battery terminal dashboard
+├── MonitorPhone.ps1       # Task-Manager-style live CPU, RAM, network, storage & battery dashboard
 ├── Install-Shortcuts.ps1  # Installs scrcpy (optional) & creates Desktop shortcuts
 ├── README.md              # Full setup, security, offline, and troubleshooting guide
 ├── LICENSE                # MIT License
