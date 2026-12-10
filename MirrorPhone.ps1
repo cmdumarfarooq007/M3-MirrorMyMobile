@@ -17,18 +17,15 @@
 .PARAMETER NoStayAwake
     Do not pass `-w` (`--stay-awake`) to scrcpy.
 
+.PARAMETER ForwardAudio
+    Forward phone audio to the laptop (by default `--no-audio` keeps audio playing on the phone itself).
+
 .PARAMETER PhoneHotspot
     Also check the active Wi-Fi default gateway IP on port 5555 (useful when connecting your
     laptop directly to your phone's own offline Wi-Fi hotspot). Public Wi-Fi subnets are never scanned.
 
 .PARAMETER NoAutoHotspot
     Do not attempt to auto-start Windows Mobile Hotspot when no device is found.
-
-.PARAMETER PhoneAudio
-    Play audio on the mobile device's own speakers instead of forwarding audio to the laptop (`--no-audio`).
-
-.PARAMETER BothAudio
-    Play audio on both the mobile speakers and the laptop speakers (`--audio-dup`, Android 13+).
 
 .PARAMETER ExtraArgs
     Additional arguments passed directly to scrcpy.
@@ -37,10 +34,9 @@ param(
     [string]$Serial = '',
     [switch]$KeepScreenOn,
     [switch]$NoStayAwake,
+    [switch]$ForwardAudio,
     [switch]$PhoneHotspot,
     [switch]$NoAutoHotspot,
-    [switch]$PhoneAudio,
-    [switch]$BothAudio,
     [string[]]$ExtraArgs = @()
 )
 
@@ -537,12 +533,11 @@ if (-not $connection) {
 $scrcpyArgs = @('-s', $connection.Target, "--window-title=$($connection.Model)")
 if (-not $KeepScreenOn) { $scrcpyArgs += '-S' }
 if (-not $NoStayAwake)  { $scrcpyArgs += '-w' }
-if ($PhoneAudio)        { $scrcpyArgs += '--no-audio' }
-elseif ($BothAudio)     { $scrcpyArgs += '--audio-dup' }
+if (-not $ForwardAudio) { $scrcpyArgs += '--no-audio' }
 if ($ExtraArgs.Count -gt 0) { $scrcpyArgs += $ExtraArgs }
 
 $screenNote = if ($KeepScreenOn) { 'display ON' } else { 'phone display OFF (-S)' }
-$audioNote  = if ($PhoneAudio) { 'mobile speakers' } elseif ($BothAudio) { 'mobile + laptop speakers' } else { 'laptop speakers' }
+$audioNote  = if ($ForwardAudio) { 'audio -> laptop' } else { 'audio on phone (--no-audio)' }
 Write-Host "[+] Launching scrcpy ($($connection.Mode) -> $($connection.Model) [$($connection.Target)], $screenNote, $audioNote)..." -ForegroundColor Green
 Start-Sleep -Milliseconds 400
 Set-ConsoleState -State Minimize

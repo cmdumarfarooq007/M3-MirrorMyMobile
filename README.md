@@ -30,8 +30,8 @@ A **1-click, device-agnostic Windows launcher** built around [scrcpy](https://gi
 
 ### 1. Clone or Download This Repository
 ```powershell
-git clone https://github.com/cmdumarfarooq007/M3-MirrorMyMobile.git
-cd M3-MirrorMyMobile
+git clone https://github.com/cmdumarfarooq007/3M-MirrorMyMobile.git
+cd 3M-MirrorMyMobile
 ```
 
 ### 2. Install `scrcpy` and Create Desktop Shortcuts
@@ -41,10 +41,9 @@ powershell -ExecutionPolicy Bypass -File .\Install-Shortcuts.ps1 -InstallScrcpy
 ```
 This will:
 - Install `Genymobile.scrcpy` via `winget` (if not already installed).
-- Create three 1-click Desktop shortcuts:
-  - **Mirror Phone** (`MirrorPhone.ps1` — audio on laptop speakers)
-  - **Mirror Phone (Mobile Audio)** (`MirrorPhone.ps1 -PhoneAudio` — audio stays on the phone's own speakers)
-  - **Phone Live Stats** (`MonitorPhone.ps1` — Task-Manager-style live stats)
+- Create two 1-click Desktop shortcuts:
+  - **Mirror Phone** (`MirrorPhone.ps1`)
+  - **Phone Live Stats** (`MonitorPhone.ps1`)
 
 *(If you prefer manual installation: `winget install --id Genymobile.scrcpy --exact`.)*
 
@@ -119,9 +118,10 @@ Neither `scrcpy` nor `adb` uses the internet. Everything runs 100% locally.
 
 ## Turning Off the Phone's Physical Display & Shortcuts
 
-By default, `MirrorPhone.ps1` launches `scrcpy` with **`-S -w`**:
+By default, `MirrorPhone.ps1` launches `scrcpy` with **`-S -w --no-audio`**:
 - **`-S` (`--turn-screen-off`):** Turns the physical screen off while continuing to mirror and accept mouse/keyboard input (saves battery and stops cracked-screen lines from staying lit).
 - **`-w` (`--stay-awake`):** Prevents the phone from going to sleep while plugged in.
+- **`--no-audio`:** Keeps audio playing normally on your phone instead of redirecting sound to the laptop (pass `-ForwardAudio` if you want audio forwarded to your laptop).
 
 ### Useful `scrcpy` Keyboard & Mouse Controls
 | Action | Shortcut / Input |
@@ -156,26 +156,16 @@ Double-click **Phone Live Stats** on your Desktop (or run `.\MonitorPhone.ps1`) 
 Options:
 - `-Serial <id>` — target a specific device if multiple are attached
 - `-IntervalSeconds 1` — change refresh rate
-- `-TopCount 15` — number of top processes to show
-- `-Once` — print one snapshot and exit
+- `-TopCount 15` — number of top processes to display
+- `-Once` — print a single snapshot and exit
 
 It displays a Task-Manager-style tabular dashboard with:
-- **Processor:** core count, total CPU load %, User/Sys breakdown, and live Avg/Max GHz clock speed
-- **Memory (RAM) & Swap:** Used, Total, true **Available RAM** (`MemAvailable`), Cached RAM, and Swap/MemFusion
-- **Storage (`/data`):** Used, Total, Free GB, and usage %
-- **Network Speed:** Live Download (`Dn`) & Upload (`Up`) speed (`B/s`, `KB/s`, `MB/s`), IP, and session/boot totals
-- **Battery & Thermal:** charge %, temperature (°C), power source, and charging status
-- **Top Processes:** sorted by CPU (`PID`, `PROCESS / PACKAGE`, `CPU %`, `RAM`, `MEM %`, `STATE`)
-
----
-
-## Audio Output Options (Laptop Speakers vs. Mobile Speakers)
-
-By default, `scrcpy` routes phone audio to your **laptop's speakers**. Choose whichever you need:
-
-- **Use Laptop Speakers (Default):** Double-click **Mirror Phone** (or run `.\MirrorPhone.ps1`).
-- **Use Mobile's Own Speakers:** Double-click **Mirror Phone (Mobile Audio)** (or run `.\MirrorPhone.ps1 -PhoneAudio`, which passes `--no-audio` so the laptop stays silent).
-- **Play on Both Phone & Laptop (Android 13+):** Run `.\MirrorPhone.ps1 -BothAudio` (passes `--audio-dup`).
+- **Processor:** core count, live total CPU load bar (`%`), User/Sys split, and Avg/Max clock speed (`GHz`)
+- **Memory (RAM & Swap):** Used / Total, true Available RAM (`MemAvailable`), Cached RAM, and Swap / MemFusion usage
+- **Storage (`/data`):** Used / Total GB, Free GB, and usage bar
+- **Network Speed:** live Download (`Dn`) and Upload (`Up`) speeds (`KB/s`, `MB/s`), IP, and total transferred data
+- **Battery & Thermal:** charge `%`, temperature (`°C`), power source, and charging state
+- **Top Processes:** sorted table (`PID`, `PROCESS / PACKAGE`, `CPU %`, `RAM`, `MEM %`, `STATE`)
 
 ### Built-in Android / App Alternatives (Inside `scrcpy`)
 - **Per-app live RAM:** **Settings → System → Developer options → Running services**
@@ -228,9 +218,9 @@ By default, `scrcpy` routes phone audio to your **laptop's speakers**. Choose wh
 ## Project Structure
 
 ```text
-M3-MirrorMyMobile/
+3M-MirrorMyMobile/
 ├── MirrorPhone.ps1        # 1-click wireless + USB launcher covering all edge cases
-├── MonitorPhone.ps1       # Task-Manager-style live CPU, RAM, network, storage & battery dashboard
+├── MonitorPhone.ps1       # Live CPU, RAM, storage & battery terminal dashboard
 ├── Install-Shortcuts.ps1  # Installs scrcpy (optional) & creates Desktop shortcuts
 ├── README.md              # Full setup, security, offline, and troubleshooting guide
 ├── LICENSE                # MIT License
