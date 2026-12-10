@@ -17,8 +17,11 @@
 .PARAMETER NoStayAwake
     Do not pass `-w` (`--stay-awake`) to scrcpy.
 
-.PARAMETER ForwardAudio
-    Forward phone audio to the laptop (by default `--no-audio` keeps audio playing on the phone itself).
+.PARAMETER PhoneAudio
+    Keep audio playing on the mobile phone (`--no-audio`) instead of forwarding to the laptop.
+
+.PARAMETER ToggleAudio
+    1-click toggle: restarts an active scrcpy session switching audio between Laptop and Mobile (or starts in Mobile audio if not running).
 
 .PARAMETER PhoneHotspot
     Also check the active Wi-Fi default gateway IP on port 5555 (useful when connecting your
@@ -34,7 +37,8 @@ param(
     [string]$Serial = '',
     [switch]$KeepScreenOn,
     [switch]$NoStayAwake,
-    [switch]$ForwardAudio,
+    [switch]$PhoneAudio,
+    [switch]$ToggleAudio,
     [switch]$PhoneHotspot,
     [switch]$NoAutoHotspot,
     [string[]]$ExtraArgs = @()
@@ -454,7 +458,25 @@ function Try-UsbOrPromoteWireless {
 Clear-Host
 Write-Host "=== Android Plug & Play Mirror Launcher ===" -ForegroundColor Cyan
 
-if (Focus-ExistingScrcpy) {
+$usePhoneAudio = [bool]$PhoneAudio
+
+if ($ToggleAudio) {
+    $running = @(Get-CimInstance Win32_Process -Filter "Name='scrcpy.exe'" -ErrorAction SilentlyContinue)
+    if ($running.Count -gt 0) {
+        $cmdLine = ($running | Select-Object -First 1).CommandLine
+        $wasPhoneAudio = ($cmdLine -match '--no-audio')
+        $usePhoneAudio = (-not $wasPhoneAudio)
+        $targetLabel = if ($usePhoneAudio) { 'Mobile (phone speaker)' } else { 'Laptop (PC speakers)' }
+        Write-Host "[*] Toggling audio -> $targetLabel..." -ForegroundColor Cyan
+        foreach ($proc in $running) {
+            Stop-Process -Id $proc.ProcessId -Force -ErrorAction SilentlyContinue
+        }
+        Start-Sleep -Milliseconds 600
+    } else {
+        $usePhoneAudio = $true
+        Write-Host "[*] Starting with audio on Mobile (phone speaker)..." -ForegroundColor Cyan
+    }
+} elseif (Focus-ExistingScrcpy) {
     Write-Host "[+] scrcpy is already running — brought window to front." -ForegroundColor Green
     Start-Sleep -Seconds 1
     exit 0
@@ -533,11 +555,11 @@ if (-not $connection) {
 $scrcpyArgs = @('-s', $connection.Target, "--window-title=$($connection.Model)")
 if (-not $KeepScreenOn) { $scrcpyArgs += '-S' }
 if (-not $NoStayAwake)  { $scrcpyArgs += '-w' }
-if (-not $ForwardAudio) { $scrcpyArgs += '--no-audio' }
+if ($usePhoneAudio)     { $scrcpyArgs += '--no-audio' }
 if ($ExtraArgs.Count -gt 0) { $scrcpyArgs += $ExtraArgs }
 
 $screenNote = if ($KeepScreenOn) { 'display ON' } else { 'phone display OFF (-S)' }
-$audioNote  = if ($ForwardAudio) { 'audio -> laptop' } else { 'audio on phone (--no-audio)' }
+$audioNote  = if ($usePhoneAudio) { 'audio on Mobile (--no-audio)' } else { 'audio on Laptop' }
 Write-Host "[+] Launching scrcpy ($($connection.Mode) -> $($connection.Model) [$($connection.Target)], $screenNote, $audioNote)..." -ForegroundColor Green
 Start-Sleep -Milliseconds 400
 Set-ConsoleState -State Minimize

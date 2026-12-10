@@ -11,15 +11,11 @@
 
 .PARAMETER KeepScreenOn
     Include `-KeepScreenOn` in the Mirror Phone shortcut instead of blanking the phone screen by default.
-
-.PARAMETER PhoneAudio
-    Make the primary Mirror Phone shortcut use mobile speakers (`-PhoneAudio`) by default.
 #>
 param(
     [switch]$InstallScrcpy,
     [switch]$PhoneHotspot,
-    [switch]$KeepScreenOn,
-    [switch]$PhoneAudio
+    [switch]$KeepScreenOn
 )
 
 $ErrorActionPreference = 'Stop'
@@ -64,11 +60,6 @@ if (-not (Test-Path $monitorScript)) { throw "Missing $monitorScript" }
 $mirrorArgs = "-NoProfile -ExecutionPolicy Bypass -File `"$mirrorScript`""
 if ($PhoneHotspot) { $mirrorArgs += ' -PhoneHotspot' }
 if ($KeepScreenOn) { $mirrorArgs += ' -KeepScreenOn' }
-if ($PhoneAudio)   { $mirrorArgs += ' -PhoneAudio' }
-
-$mobileAudioArgs = "-NoProfile -ExecutionPolicy Bypass -File `"$mirrorScript`" -PhoneAudio"
-if ($PhoneHotspot) { $mobileAudioArgs += ' -PhoneHotspot' }
-if ($KeepScreenOn) { $mobileAudioArgs += ' -KeepScreenOn' }
 
 $wsh = New-Object -ComObject WScript.Shell
 
@@ -78,17 +69,8 @@ $s1.TargetPath = $psExe
 $s1.Arguments = $mirrorArgs
 $s1.WorkingDirectory = $PSScriptRoot
 $s1.IconLocation = "$env:SystemRoot\System32\imageres.dll,109"
-$s1.Description = '1-Click Wireless & USB Android Mirroring (scrcpy, Laptop Audio)'
+$s1.Description = '1-Click Wireless & USB Android Mirroring (scrcpy)'
 $s1.Save()
-
-$mobileAudioShortcutPath = Join-Path $desktop 'Mirror Phone (Mobile Audio).lnk'
-$s3 = $wsh.CreateShortcut($mobileAudioShortcutPath)
-$s3.TargetPath = $psExe
-$s3.Arguments = $mobileAudioArgs
-$s3.WorkingDirectory = $PSScriptRoot
-$s3.IconLocation = "$env:SystemRoot\System32\imageres.dll,109"
-$s3.Description = '1-Click Wireless & USB Android Mirroring (scrcpy, Mobile Speakers)'
-$s3.Save()
 
 $monitorShortcutPath = Join-Path $desktop 'Phone Live Stats.lnk'
 $s2 = $wsh.CreateShortcut($monitorShortcutPath)
@@ -99,7 +81,16 @@ $s2.IconLocation = "$env:SystemRoot\System32\shell32.dll,21"
 $s2.Description = 'Live Android CPU, RAM, Storage & Battery Monitor'
 $s2.Save()
 
+$toggleShortcutPath = Join-Path $desktop 'Toggle Phone Audio.lnk'
+$s3 = $wsh.CreateShortcut($toggleShortcutPath)
+$s3.TargetPath = $psExe
+$s3.Arguments = "$mirrorArgs -ToggleAudio"
+$s3.WorkingDirectory = $PSScriptRoot
+$s3.IconLocation = "$env:SystemRoot\System32\shell32.dll,168"
+$s3.Description = '1-Click Toggle Phone Audio Between Laptop & Mobile'
+$s3.Save()
+
 Write-Host "[+] Created Desktop shortcuts:" -ForegroundColor Green
 Write-Host "    - $mirrorShortcutPath"
-Write-Host "    - $mobileAudioShortcutPath"
+Write-Host "    - $toggleShortcutPath"
 Write-Host "    - $monitorShortcutPath"

@@ -41,8 +41,9 @@ powershell -ExecutionPolicy Bypass -File .\Install-Shortcuts.ps1 -InstallScrcpy
 ```
 This will:
 - Install `Genymobile.scrcpy` via `winget` (if not already installed).
-- Create two 1-click Desktop shortcuts:
-  - **Mirror Phone** (`MirrorPhone.ps1`)
+- Create three 1-click Desktop shortcuts:
+  - **Mirror Phone** (`MirrorPhone.ps1` — screen off, phone audio on laptop)
+  - **Toggle Phone Audio** (`MirrorPhone.ps1 -ToggleAudio` — 1-click switch audio between Laptop & Mobile)
   - **Phone Live Stats** (`MonitorPhone.ps1`)
 
 *(If you prefer manual installation: `winget install --id Genymobile.scrcpy --exact`.)*
@@ -118,10 +119,10 @@ Neither `scrcpy` nor `adb` uses the internet. Everything runs 100% locally.
 
 ## Turning Off the Phone's Physical Display & Shortcuts
 
-By default, `MirrorPhone.ps1` launches `scrcpy` with **`-S -w --no-audio`**:
+By default, `MirrorPhone.ps1` launches `scrcpy` with **`-S -w`** (phone audio plays on your **laptop**):
 - **`-S` (`--turn-screen-off`):** Turns the physical screen off while continuing to mirror and accept mouse/keyboard input (saves battery and stops cracked-screen lines from staying lit).
 - **`-w` (`--stay-awake`):** Prevents the phone from going to sleep while plugged in.
-- **`--no-audio`:** Keeps audio playing normally on your phone instead of redirecting sound to the laptop (pass `-ForwardAudio` if you want audio forwarded to your laptop).
+- **1-Click Audio Toggle (Laptop ↔ Mobile):** `scrcpy` sets audio routing per session (there is no built-in live hotkey), so double-clicking **Toggle Phone Audio** (`.\MirrorPhone.ps1 -ToggleAudio`) restarts the active session in ~1.5s, flipping audio between **Laptop speakers** and **Mobile speaker (`--no-audio`)**. Pass `-PhoneAudio` to launch directly with audio on the phone.
 
 ### Useful `scrcpy` Keyboard & Mouse Controls
 | Action | Shortcut / Input |
