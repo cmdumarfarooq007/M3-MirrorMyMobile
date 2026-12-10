@@ -1,0 +1,5 @@
+*.log
+state.json
+last_ip.txt
+.DS_Store
+Thumbs.db
